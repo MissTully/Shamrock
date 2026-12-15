@@ -516,9 +516,11 @@ begin
   end if;
 
   v_email := nullif(lower(btrim(coalesce(v_hold.holder_email, ''))), '');
-  select nullif(lower(btrim(coalesce(m.email, ''))), '') into v_email
-  from public.members m
-  where m.id = v_hold.member_id and v_email is null;
+  if v_email is null then
+    select nullif(lower(btrim(coalesce(m.email, ''))), '') into v_email
+    from public.members m
+    where m.id = v_hold.member_id;
+  end if;
 
   if v_hold.kind in ('renewal', 'pending') then
     -- Same holder keeps the locker. Just link the payment.
@@ -621,10 +623,25 @@ begin
     );
   end if;
 
-  update public.locker_payment_exceptions
+  -- Keep the exception open while the payment still has unused units.
+  update public.locker_payment_exceptions e
      set status = 'resolved', resolved_at = now(),
-         note = coalesce(note || ' ', '') || 'Claimed by a hold on ' || v_lock.locker_number || '.'
-   where payment_id = p_payment_id and status = 'open';
+         note = coalesce(e.note || ' ', '') || 'Claimed by a hold on ' || v_lock.locker_number || '.'
+   where e.payment_id = p_payment_id and e.status = 'open'
+     and not exists (
+       select 1
+       from public.payments p
+       cross join lateral (
+         select public.kos_locker_payment_size_safe(p.description, p.amount_cents, p.raw) as size
+       ) z
+       where p.id = p_payment_id
+         and (select count(*) from public.lockers l where l.payment_id = p.id)
+           + (select count(*) from public.locker_reservations r
+               where r.payment_id = p.id and r.status <> 'cancelled'
+                 and r.locker_id is not null
+                 and not exists (select 1 from public.lockers l2 where l2.id = r.locker_id and l2.payment_id = p.id))
+           < public.kos_locker_payment_units(p.amount_cents, z.size)
+     );
 
   return jsonb_build_object(
     'ok', true,
@@ -1340,8 +1357,11 @@ begin
   from public.locker_payment_exceptions e
   join public.payments p on p.id = e.payment_id
   where e.status = 'open'
-    and not exists (select 1 from public.lockers l where l.payment_id = e.payment_id)
-    and not exists (select 1 from public.locker_holds h where h.payment_id = e.payment_id and h.status = 'paid');
+    and (
+      not exists (select 1 from public.lockers l where l.payment_id = e.payment_id)
+      or (select count(*) from public.lockers l where l.payment_id = e.payment_id)
+         < public.kos_locker_payment_units(p.amount_cents, public.kos_locker_payment_size_safe(p.description, p.amount_cents, p.raw))
+    );
 
   -- Paid locker payments never linked to a locker or reservation, including
   -- payments from before the map, show as exceptions too.
