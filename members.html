@@ -195,6 +195,58 @@
   .badge.paid{ background:#bfe0c6; color:#14532d; }
   .badge.available{ background:#e6e6e6; color:#444; }
   .badge.queued{ background:#f0e2bd; color:var(--gold-text); }
+  /* Locker map */
+  .locker-map-wrap{ margin:12px 0 16px; }
+  #lockerCreditNote:empty, #lockerMapMsg:empty{ display:none; }
+  .locker-map-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:14px; color:var(--muted); margin:6px 0 10px; }
+  .locker-map-legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .lm-swatch{ display:inline-block; width:16px; height:16px; border-radius:4px; border:1px solid rgba(0,0,0,.2); }
+  .lm-banks{ display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; }
+  .lm-figure{ margin:0; }
+  .lm-figure figcaption{ font-weight:700; color:var(--green-800); margin:0 0 6px; }
+  .lm-scroll{ max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .lm-bank{ display:grid; gap:5px; padding:8px; border:3px solid #8a8f8c; border-radius:8px; background:#f3f4f3; }
+  .lm-bank-left{ width:min(100%, 300px); }
+  .lm-bank-right{ width:min(100%, 640px); }
+  .lm-cell{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:2px solid rgba(0,0,0,.25); border-radius:6px;
+    font:inherit; font-size:14px; line-height:1.1; padding:2px; min-width:0; color:#1f2937; background:#e5e7eb; text-align:center; }
+  button.lm-cell{ cursor:pointer; }
+  button.lm-cell:hover{ filter:brightness(1.05); }
+  .lm-cell:focus-visible{ outline:3px solid var(--gold, #c9a227); outline-offset:2px; }
+  .lm-cell small{ font-size:11px; font-weight:600; }
+  .lm-cell .lm-who{ font-size:11px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 2px; }
+  .lm-open, .lm-off-open{ background:#bfe3c6; border-color:#2f7d46; color:#0f3d1f; }
+  .lm-taken{ background:#d6d8da; border-color:#9aa0a6; color:#4b5563; }
+  .lm-held{ background:#fbe7b2; border-color:#c79a2b; color:#5c4200; }
+  .lm-my_hold{ background:#ffe08a; border-color:#a8780f; color:#4a3400; box-shadow:0 0 0 2px #a8780f inset; }
+  .lm-mine, .lm-pending_mine{ background:#cfe0f7; border-color:#2b5797; color:#15325e; }
+  .lm-comp, .lm-off-comp{ background:#e6dcf5; border-color:#6d55a3; color:#3b2a66; }
+  .lm-off-paid{ background:#bfe3c6; border-color:#2f7d46; color:#0f3d1f; }
+  .lm-off-pending{ background:#f6e1a8; border-color:#b58a1c; color:#5c4200; }
+  .lm-off-held{ background:#ffe08a; border-color:#a8780f; color:#4a3400; }
+  .lm-overdue{ outline:3px solid #b42318; outline-offset:-1px; }
+  .lm-overdue .lm-flag{ color:#b42318; font-weight:800; }
+  .lm-overdue-key{ background:#fff; border-color:#b42318; box-shadow:0 0 0 2px #b42318 inset; }
+  .locker-hold-bar{ display:grid; gap:8px; margin:8px 0; }
+  .locker-hold{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:12px;
+    background:#fff7df; border:1px solid #c79a2b; }
+  .locker-hold-timer{ display:block; font-size:15px; margin-top:2px; }
+  .locker-hold-timer b{ font-variant-numeric:tabular-nums; font-size:18px; color:#7a1f2b; }
+  .locker-hold-actions{ display:flex; flex-wrap:wrap; gap:6px; }
+  .locker-map-pick{ margin:10px 0 0; padding:10px 12px; border-radius:12px; background:#fbf7ec; border:1px solid rgba(168,128,28,.35); }
+  .locker-map-pick p{ margin:0 0 8px; }
+  details.locker-waitlist{ margin-top:14px; }
+  details.locker-waitlist summary{ cursor:pointer; font-weight:700; color:var(--green-800); }
+  .locker-officer-map{ margin:0 0 14px; }
+  @media (max-width: 640px){
+    .lm-bank-right{ width:100%; min-width:0; }
+    .lm-figure, .lm-figure-right{ width:100%; }
+    .lm-bank{ gap:3px; padding:5px; }
+    .lm-bank-left{ width:min(100%, 260px); }
+    .locker-hold{ flex-direction:column; align-items:stretch; }
+    .lm-cell{ font-size:13px; }
+    .lm-cell .lm-who{ font-size:10px; }
+  }
   .locker-counts{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 12px; }
   .locker-count{ background:#f6efdd; border:1px solid rgba(168,128,28,.35); border-radius:12px; padding:10px 14px; min-width:148px; }
   .locker-count b{ display:block; font-family:var(--display); color:var(--green-800); font-size:28px; line-height:1.1; }
@@ -2201,13 +2253,30 @@
           </div>
           <p class="locker-note" id="lockerPayNote"></p>
           <div class="locker-note" id="lockerIntro">
-            <p>Large lockers are $200 and small lockers are $75 for the season.</p>
+            <p>Large lockers are $200 and small lockers are $75 for the season. You can hold up to 2 lockers.</p>
             <ol>
-              <li>Join the list below. Use the same email you'll use to pay on Zeffy.</li>
-              <li>Pay for your locker size with the button above.</li>
-              <li>Once your payment comes through, we mark you paid and give you the next open locker. If none are open yet, an officer will assign you a locker and let you know your number.</li>
+              <li>Tap an open locker on the map below. Open lockers are green.</li>
+              <li>That locker is held for you for 20 minutes. Pay for its size on Zeffy before the timer ends, or tap Release to let it go.</li>
+              <li>When your payment comes through, the locker is yours. If you already paid for a locker and do not have one yet, picking a locker of that size uses that payment.</li>
+              <li>To renew, tap your own locker to keep it, or tap Switch and then an open locker of the same size.</li>
             </ol>
           </div>
+          <div id="lockerMapWrap" class="locker-map-wrap">
+            <p class="locker-note" id="lockerCreditNote" role="status"></p>
+            <div id="lockerHoldBar" class="locker-hold-bar" hidden aria-live="polite"></div>
+            <div class="locker-map-legend" aria-hidden="true">
+              <span><i class="lm-swatch lm-open"></i>Open</span>
+              <span><i class="lm-swatch lm-taken"></i>Taken</span>
+              <span><i class="lm-swatch lm-held"></i>On hold</span>
+              <span><i class="lm-swatch lm-mine"></i>Yours</span>
+              <span><i class="lm-swatch lm-comp"></i>Not available</span>
+            </div>
+            <div id="lockerMap" class="locker-map" aria-label="Locker map"><p class="empty">Loading the locker map...</p></div>
+            <div id="lockerMapPick" class="locker-map-pick" hidden></div>
+            <p class="msg" id="lockerMapMsg" role="status" aria-live="polite"></p>
+          </div>
+          <details class="locker-waitlist" id="lockerWaitlist" open>
+            <summary>Waiting list (optional)</summary>
           <form id="lockerForm" class="krewe-form">
             <div class="row">
               <div><label for="lkName">Your name</label><input id="lkName" required /></div>
@@ -2222,6 +2291,7 @@
           </form>
           <h3 class="locker-subhead">Your place in line</h3>
           <div id="lockerMine"><p class="empty">Loading your reservation...</p></div>
+          </details>
         </div>
       </section>
 
@@ -5066,6 +5136,7 @@
   <script src="assets/kos-dues-waivers.js?v=20261122ledger1" defer></script>
   <script src="assets/kos-dues-reporting.js?v=20261125give1" defer></script>
 <script src="assets/kos-lockers.js?v=20261125lockerwindow1" defer></script>
+<script src="assets/kos-locker-map.js?v=20261214lockermap1" defer></script>
 </body>
 </html>
 
