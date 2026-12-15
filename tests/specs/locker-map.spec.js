@@ -209,3 +209,31 @@ test("Officer map shows holds, flags pending lockers past the deadline, lists ex
   await box.locator('[data-officer-locker="RS3"]').click();
   await expect(page.locator("#hubLockerDialog")).toBeVisible();
 });
+
+test("Officer map loads by itself when the Locker Desk board paints, without the fixture hook", async ({ page }) => {
+  await unlockMemberHub(page, { role: { officer: true, canManageEvents: true } });
+  await page.evaluate((fx) => {
+    window.__kosMapCalls = [];
+    const base = window.__kosSb || {};
+    const prevRpc = typeof base.rpc === "function" ? base.rpc.bind(base) : null;
+    window.__kosSb = Object.assign({}, base, {
+      rpc: async (name, args) => {
+        window.__kosMapCalls.push(name);
+        if (name === "officer_locker_map") return { data: fx, error: null };
+        if (name === "officer_locker_board") {
+          return { data: { ok: true, lockers: [], waiting: [], summary: [], urls: {} }, error: null };
+        }
+        if (name === "is_krewe_officer") return { data: true, error: null };
+        return prevRpc ? prevRpc(name, args) : { data: null, error: null };
+      }
+    });
+  }, officerFixture());
+  await page.locator('[data-hub-tab="officer"]').click();
+  await page.locator('#deskOff-gear [data-tool="tool:hubLockers"]').click();
+  // Normal use: the desk loads its board through its own private loader.
+  await expect.poll(() => page.evaluate(() => window.__kosMapCalls.filter((n) => n === "officer_locker_map").length)).toBeGreaterThan(0);
+  const box = page.locator("#hubLockerMapBox");
+  await expect(box.locator(".lm-cell")).toHaveCount(29);
+  await expect(box.locator("#hubLockerHolds")).toContainText("RL5");
+  await expect(page.locator("#hubLockerExceptions")).toContainText("Mock Payer U");
+});

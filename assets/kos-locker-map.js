@@ -491,13 +491,26 @@
     wrapLoader("kosPaintLockerOfficer", function () { setTimeout(loadOfficerMap, 0); });
   }
 
+  // The desk loads the officer board through its own private loader, so listen
+  // for the board paint instead of wrapping the window functions only.
+  var officerPaintHooked = false;
+  function hookOfficerPaint() {
+    if (officerPaintHooked) return;
+    officerPaintHooked = true;
+    window.addEventListener("kos-locker-officer-painted", function () {
+      if (!fixtureMode) loadOfficerMap();
+    });
+  }
+
   function start() {
     hook();
+    hookOfficerPaint();
     bindMember();
     setTimeout(function () {
       hook();
       bindMember();
       if (document.getElementById("lockerMap")) loadMemberMap();
+      if (document.getElementById("hubLockers") && !fixtureMode) loadOfficerMap();
     }, 700);
   }
 

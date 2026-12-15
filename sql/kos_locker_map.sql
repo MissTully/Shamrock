@@ -415,8 +415,10 @@ returns boolean
 language sql
 immutable
 as $fn$
-  select (p_member is not null and p_lock.member_id = p_member)
-      or (coalesce(p_email, '') <> '' and lower(btrim(coalesce(p_lock.holder_email, ''))) = p_email);
+  select coalesce(
+    (p_member is not null and p_lock.member_id = p_member)
+      or (coalesce(p_email, '') <> '' and lower(btrim(coalesce(p_lock.holder_email, ''))) = p_email),
+    false);
 $fn$;
 
 -- Locker units a payment covers.
@@ -433,8 +435,9 @@ as $fn$
 $fn$;
 
 -- Paid locker payments for this member (member id, payer email, or roster email)
--- that are not linked to any locker, reservation, or paid hold. Each row is one
--- unit of credit for its size.
+-- that are not linked to any locker or paid hold. A paid waiting list row that
+-- has no locker yet still counts as credit, so the member can pick a locker
+-- without paying again. Each row is one unit of credit for its size.
 create or replace function public.kos_locker_credits(p_member uuid, p_emails text[])
 returns table (payment_id uuid, size text, paid_at timestamptz, amount_cents integer, unit integer)
 language sql
@@ -462,8 +465,15 @@ as $fn$
       (select count(*) from public.lockers l where l.payment_id = s.id)
       + (select count(*) from public.locker_reservations r
           where r.payment_id = s.id and r.status <> 'cancelled'
+            and r.locker_id is not null
             and not exists (select 1 from public.lockers l2 where l2.id = r.locker_id and l2.payment_id = s.id))
-      + (select count(*) from public.locker_holds h where h.payment_id = s.id and h.status = 'paid')
+      + (select count(*) from public.locker_holds h
+          where h.payment_id = s.id and h.status = 'paid'
+            and not exists (select 1 from public.lockers l3 where l3.id = h.locker_id and l3.payment_id = s.id)
+            and not exists (
+              select 1 from public.locker_reservations r3
+              where r3.locker_id = h.locker_id and r3.payment_id = s.id and r3.status <> 'cancelled'
+                and not exists (select 1 from public.lockers l4 where l4.id = r3.locker_id and l4.payment_id = s.id)))
       as used_units
     from sized s
   )
@@ -534,7 +544,10 @@ begin
       select * into v_from from public.lockers where id = v_hold.renew_from_locker_id for update;
     end if;
     -- Free the old locker first so a member with 2 lockers stays within the limit.
-    if v_from.id is not null and v_from.id <> v_lock.id then
+    if v_from.id is not null and v_from.id <> v_lock.id
+       and v_from.status in ('assigned', 'pending_payment')
+       and public.kos_locker_is_mine(v_from, v_hold.member_id, v_email) then
+      perform set_config('kos.locker_officer', '1', true);
       update public.lockers set status = 'available' where id = v_from.id;
       update public.locker_reservations
          set status = 'cancelled',
@@ -585,6 +598,14 @@ begin
     select 1 from public.locker_reservations r
     where r.locker_id = v_lock.id and r.payment_id = p_payment_id and r.status <> 'cancelled'
   );
+
+  -- A paid waiting list row with no locker that paid for this hold is now placed.
+  update public.locker_reservations
+     set status = 'cancelled',
+         notes = left(btrim(coalesce(notes, '') || ' Placed on ' || v_lock.locker_number || ' from the locker map.'), 500)
+   where payment_id = p_payment_id
+     and locker_id is null
+     and status <> 'cancelled';
 
   update public.locker_holds
      set status = 'paid', payment_id = p_payment_id, updated_at = now()
