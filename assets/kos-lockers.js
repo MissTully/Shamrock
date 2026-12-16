@@ -810,6 +810,7 @@
           '<button type="button" class="btn btn-primary" data-act="assign-wait" data-reservation="' + esc(row.id) + '">Assign</button></div></td></tr>';
       }).join("") : '<tr><td colspan="7">Nobody is waiting.</td></tr>';
     }
+    try { window.dispatchEvent(new CustomEvent("kos-locker-officer-painted")); } catch (ePaint) {}
   }
 
   function csvValue(v) {

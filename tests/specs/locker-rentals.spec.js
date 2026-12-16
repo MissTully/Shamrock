@@ -16,8 +16,10 @@ test("Reserve a locker shows Tim's open counts and the real Zeffy pay links", as
   await expect(card.locator("#lkSize option")).toHaveCount(2);
   await expect(card.locator("#lkSize")).not.toContainText("medium");
   await expect(card.locator("#lockerIntro")).toContainText("Large lockers are $200 and small lockers are $75 for the season.");
-  await expect(card.locator("#lockerIntro")).toContainText("Join the list below");
-  await expect(card.locator("#lockerIntro")).toContainText("let you know your number");
+  await expect(card.locator("#lockerIntro")).toContainText("Tap an open locker on the map below");
+  await expect(card.locator("#lockerIntro")).toContainText("held for you for 20 minutes");
+  await expect(card.locator("#lockerIntro")).not.toContainText("next open locker");
+  await expect(card.locator("#lockerIntro")).toContainText("the locker is yours");
   await expect(card.locator("#lockerIntro")).not.toContainText("LL, RL, or RS");
   await expect(card.locator("#lockerIntro")).not.toContainText("\u2014");
 
@@ -201,7 +203,8 @@ test("Officer locker desk is one list with payment facts", async ({ page }) => {
   const desk = page.locator("#hubLockers");
   await expect(desk).toBeVisible();
   await expect(desk).toContainText("Each locker is listed once");
-  await expect(desk.locator(".locker-subhead")).toHaveText("Waiting list");
+  await expect(desk.locator("#hubLockerWaitingTable")).toBeVisible();
+  await expect(desk.locator(".locker-subhead", { hasText: "Waiting list" })).toHaveText("Waiting list");
   await expect(page.locator("#hubLockerSmallUrl")).toHaveValue(SMALL_URL);
   await expect(desk).not.toContainText("Add existing paid locker");
   await expect(desk).not.toContainText("Reservation list");
