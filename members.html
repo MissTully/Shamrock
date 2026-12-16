@@ -206,8 +206,8 @@
   .lm-figure figcaption{ font-weight:700; color:var(--green-800); margin:0 0 6px; }
   .lm-scroll{ max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .lm-bank{ display:grid; gap:5px; padding:8px; border:3px solid #8a8f8c; border-radius:8px; background:#f3f4f3; }
-  .lm-bank-left{ width:min(100%, 300px); }
-  .lm-bank-right{ width:min(100%, 640px); }
+  .lm-bank-left{ width:400px; max-width:100%; --lm-unit: 96px; }
+  .lm-bank-right{ width:800px; max-width:100%; --lm-unit: 30px; }
   .lm-cell{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:2px solid rgba(0,0,0,.25); border-radius:6px;
     font:inherit; font-size:14px; line-height:1.1; padding:2px; min-width:0; color:#1f2937; background:#e5e7eb; text-align:center; }
   button.lm-cell{ cursor:pointer; }
@@ -215,6 +215,9 @@
   .lm-cell:focus-visible{ outline:3px solid var(--gold, #c9a227); outline-offset:2px; }
   .lm-cell small{ font-size:11px; font-weight:600; }
   .lm-cell .lm-who{ font-size:11px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 2px; }
+  .lm-large{ font-size:17px; }
+  .lm-large .lm-who{ font-size:13px; }
+  .lm-large small{ font-size:12px; }
   .lm-open, .lm-off-open{ background:#bfe3c6; border-color:#2f7d46; color:#0f3d1f; }
   .lm-taken{ background:#d6d8da; border-color:#9aa0a6; color:#4b5563; }
   .lm-held{ background:#fbe7b2; border-color:#c79a2b; color:#5c4200; }
@@ -242,7 +245,9 @@
     .lm-bank-right{ width:100%; min-width:0; }
     .lm-figure, .lm-figure-right{ width:100%; }
     .lm-bank{ gap:3px; padding:5px; }
-    .lm-bank-left{ width:min(100%, 260px); }
+    .lm-bank-left{ width:340px; max-width:100%; --lm-unit: 76px; }
+    .lm-bank-right{ --lm-unit: 27px; }
+    .lm-large{ font-size:15px; }
     .locker-hold{ flex-direction:column; align-items:stretch; }
     .lm-cell{ font-size:13px; }
     .lm-cell .lm-who{ font-size:10px; }
@@ -5136,7 +5141,7 @@
   <script src="assets/kos-dues-waivers.js?v=20261122ledger1" defer></script>
   <script src="assets/kos-dues-reporting.js?v=20261125give1" defer></script>
 <script src="assets/kos-lockers.js?v=20261215lockermap2" defer></script>
-<script src="assets/kos-locker-map.js?v=20261215lockermap2" defer></script>
+<script src="assets/kos-locker-map.js?v=20261216lockersize1" defer></script>
 </body>
 </html>
 

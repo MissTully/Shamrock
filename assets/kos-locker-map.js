@@ -56,7 +56,16 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
-  // Lay out one bank on a CSS grid from bank, grid_row, grid_col, row_span.
+  // Lay out one bank. The right bank uses 10 equal grid rows so every RS locker
+  // (small) spans 2 rows and every RL locker (large) spans 5 rows. Five RS
+  // lockers stacked then match two RL lockers stacked, and all RS lockers are
+  // the same size. Positions follow the physical banks by locker number.
+  var RIGHT_SMALL_COLUMNS = {
+    RS1: [4, 1], RS4: [4, 2], RS7: [4, 3], RS10: [4, 4], RS13: [4, 5],
+    RS2: [5, 1], RS5: [5, 2], RS8: [5, 3], RS11: [5, 4], RS14: [5, 5],
+    RS3: [7, 1], RS6: [7, 2], RS9: [7, 3], RS12: [7, 4], RS15: [7, 5]
+  };
+
   function bankHtml(rows, bank, officer) {
     var list = (rows || []).filter(function (r) { return r.bank === bank; });
     if (!list.length) return "";
@@ -66,8 +75,8 @@
       cols = Math.max(cols, (r.grid_col || 1) + (r.col_span || 1) - 1);
       gridRows = Math.max(gridRows, (r.grid_row || 1) + (r.row_span || 1) - 1);
     });
-    var unit = bank === "left" ? 64 : 34;
-    var html = '<div class="lm-bank lm-bank-' + bank + '" style="grid-template-columns:repeat(' + cols + ', minmax(0,1fr));grid-template-rows:repeat(' + gridRows + ', ' + unit + 'px)">';
+    if (bank === "right") gridRows = 10;
+    var html = '<div class="lm-bank lm-bank-' + bank + '" style="grid-template-columns:repeat(' + cols + ', minmax(0,1fr));grid-template-rows:repeat(' + gridRows + ', var(--lm-unit, 30px))">';
     list.forEach(function (r) {
       html += officer ? officerCell(r) : memberCell(r);
     });
@@ -76,6 +85,25 @@
   }
 
   function place(r) {
+    var n = String(r.locker_number || "").toUpperCase();
+    var m = /^(LL|RL|RS)(\d+)$/.exec(n);
+    if (m && m[1] === "LL") {
+      var k = parseInt(m[2], 10);
+      if (k >= 1 && k <= 6) return "grid-column:" + (((k - 1) % 3) + 1) + ";grid-row:" + (k <= 3 ? 1 : 2) + ";";
+    }
+    if (m && m[1] === "RL") {
+      var j = parseInt(m[2], 10);
+      if (j >= 1 && j <= 8) {
+        var col = j <= 6 ? ((j - 1) % 3) + 1 : 6;
+        var top = j <= 3 || j === 7;
+        return "grid-column:" + col + ";grid-row:" + (top ? "1 / span 5" : "6 / span 5") + ";";
+      }
+    }
+    if (RIGHT_SMALL_COLUMNS[n]) {
+      var c = RIGHT_SMALL_COLUMNS[n];
+      return "grid-column:" + c[0] + ";grid-row:" + ((c[1] - 1) * 2 + 1) + " / span 2;";
+    }
+    // Unknown number: fall back to the stored layout.
     return "grid-column:" + (r.grid_col || 1) + " / span " + (r.col_span || 1) + ";grid-row:" + (r.grid_row || 1) + " / span " + (r.row_span || 1) + ";";
   }
 
