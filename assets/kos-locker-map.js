@@ -66,6 +66,9 @@
     RS3: [7, 1], RS6: [7, 2], RS9: [7, 3], RS12: [7, 4], RS15: [7, 5]
   };
 
+  // Right bank tracks follow the photo: RL columns 1, 2, 3 and 6 are wider than the RS columns 4, 5 and 7.
+  var RIGHT_TRACKS = "minmax(0,1.7fr) minmax(0,1.7fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)";
+
   function bankHtml(rows, bank, officer) {
     var list = (rows || []).filter(function (r) { return r.bank === bank; });
     if (!list.length) return "";
@@ -76,7 +79,7 @@
       gridRows = Math.max(gridRows, (r.grid_row || 1) + (r.row_span || 1) - 1);
     });
     if (bank === "right") gridRows = 10;
-    var html = '<div class="lm-bank lm-bank-' + bank + '" style="grid-template-columns:repeat(' + cols + ', minmax(0,1fr));grid-template-rows:repeat(' + gridRows + ', var(--lm-unit, 30px))">';
+    var html = '<div class="lm-bank lm-bank-' + bank + '" style="grid-template-columns:' + (bank === "right" && cols === 7 ? RIGHT_TRACKS : "repeat(" + cols + ", minmax(0,1fr))") + ';grid-template-rows:repeat(' + gridRows + ', var(--lm-unit, 30px))">';
     list.forEach(function (r) {
       html += officer ? officerCell(r) : memberCell(r);
     });
