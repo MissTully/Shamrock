@@ -3553,6 +3553,15 @@
     if (tab === "parade" && window.kosParadeSecurity && typeof window.kosParadeSecurity.refreshMember === "function") {
       try { window.kosParadeSecurity.refreshMember(); } catch (eSec) {}
     }
+    if (tab === "parade" && window.kosVanpools) {
+      // Van Pools officer controls live in the Parade tab card, for officers only.
+      var vanOfficer = !!(state.officer || state.canManageEvents ||
+        (Array.isArray(state.toolKeys) && state.toolKeys.indexOf("vanpools") !== -1));
+      try {
+        if (typeof window.kosVanpools.refreshMember === "function") window.kosVanpools.refreshMember();
+        if (typeof window.kosVanpools.setOfficerAccess === "function") window.kosVanpools.setOfficerAccess(vanOfficer);
+      } catch (eVan) {}
+    }
     if (tab === "officer") {
       try { sessionStorage.setItem("kosOfficerDeskSeen", "1"); } catch (e2) {}
       var pulseCards = document.querySelectorAll(".hub-officer-card.hub-officer-pulse");
