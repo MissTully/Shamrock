@@ -26,3 +26,8 @@ desktop.ini
 tests/node_modules/
 tests/test-results/
 tests/playwright-report/
+
+# Environment files and local secrets (never commit)
+.env
+.env.*
+!.env.example
